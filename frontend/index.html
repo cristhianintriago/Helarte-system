@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HELARTE - Punto de Venta (POS)</title>
+  <!-- Google Fonts para tipografía premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Archivo CSS Personalizado -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- PANTALLA DE AUTENTICACIÓN (LOGIN) -->
+  <div id="login-screen" class="screen active">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo-icon">🍨</div>
+        <h1>HELARTE</h1>
+        <p>Punto de Venta para Heladerías</p>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">Usuario</label>
+          <input type="text" id="login-username" placeholder="Ingresa tu usuario" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <input type="password" id="login-password" placeholder="Ingresa tu contraseña" required>
+        </div>
+        <div class="login-options" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; color: var(--text-dark);">
+          <label class="checkbox-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin-bottom: 0;">
+            <input type="checkbox" id="login-remember" style="width: auto; cursor: pointer; margin-right: 2px;">
+            <span>Recordar usuario</span>
+          </label>
+          <label class="checkbox-label" style="display: flex; align-items: center; gap: 6px; cursor: pointer; margin-bottom: 0;">
+            <input type="checkbox" id="login-show-password" style="width: auto; cursor: pointer; margin-right: 2px;">
+            <span>Mostrar contraseña</span>
+          </label>
+        </div>
+        <div class="login-error" id="login-error-msg"></div>
+        <button type="submit" class="btn btn-primary btn-block">Iniciar Sesión</button>
+      </form>
+      <div class="login-branding">
+        <p>Made by Klyro &lt;3 2026</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL (POS SYSTEM) -->
+  <div id="app-screen" class="screen">
+    
+    <!-- Encabezado Principal -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="logo-emoji">🍦</span>
+        <div class="brand-text">
+          <h2>HELARTE</h2>
+          <span class="brand-sub">Sistema POS v1.0</span>
+        </div>
+      </div>
+      
+      <!-- Indicador de Modo de Operación (API vs Demo Local) -->
+      <div class="mode-badge online" id="mode-badge">
+        <span class="dot" style="background-color: #38B2AC;"></span> <span id="mode-text">Versión Final (Licenciado)</span>
+      </div>
+
+      <!-- Estado de Turno/Caja -->
+      <div class="header-status">
+        <div class="status-item" id="order-counter-item" style="display: none;">
+          <span class="label">Pedidos Turno:</span>
+          <span class="value" id="header-order-count" style="color: var(--primary-dark); font-weight: 800;">0</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Caja:</span>
+          <span class="value badge" id="register-status-badge">Cerrada</span>
+        </div>
+        <div class="status-item">
+          <span class="label">Usuario:</span>
+          <span class="value" id="current-user-name">Root</span>
+          <span class="role" id="current-user-role">(root)</span>
+        </div>
+        <button id="logout-btn" class="btn-logout" title="Cerrar Sesión">➔ Esc</button>
+      </div>
+    </header>
+
+    <!-- Cuerpo de la Aplicación -->
+    <div class="app-container">
+      
+      <!-- Menú de Navegación Lateral -->
+      <nav class="sidebar">
+        <ul>
+          <li><a href="#" class="nav-link active" data-target="pos-view" id="nav-pos">🛒 POS / Ventas</a></li>
+          <li><a href="#" class="nav-link" data-target="comandas-view" id="nav-comandas">🧑‍🍳 Comandas Digitales</a></li>
+          <li><a href="#" class="nav-link" data-target="catalog-view" id="nav-catalog">🍨 Catálogo / Sabores</a></li>
+          <li><a href="#" class="nav-link" data-target="finance-view" id="nav-finance">💸 Caja y Finanzas</a></li>
+          <li><a href="#" class="nav-link" data-target="reports-view" id="nav-reports">📊 Reportes Visuales</a></li>
+          <li><a href="#" class="nav-link" data-target="admin-view" id="nav-admin">⚙️ Administración</a></li>
+        </ul>
+        <div class="sidebar-footer">
+          <p>© 2026 Helarte POS</p>
+          <p>Hecho con amor 💖</p>
+        </div>
+      </nav>
+
+      <!-- Panel de Contenido Principal -->
+      <main class="content-panel">
+
+        <!-- ================= MÓDULO 4: POS / TOMA DE PEDIDOS ================= -->
+        <section id="pos-view" class="view-section active">
+          <div class="pos-layout">
+            
+            <!-- Grid de Selección de Productos (Izquierda) -->
+            <div class="pos-products-area">
+              <div class="section-title-bar">
+                <h3>Menú de Ventas</h3>
+                <div class="search-bar">
+                  <input type="text" id="product-search" placeholder="Buscar producto...">
+                </div>
+              </div>
+              
+              <!-- Categorías de Productos -->
+              <div class="category-tabs-container">
+                <button class="btn-category active" data-category="Todos">🍨 Todos</button>
+                <button class="btn-category" data-category="Helados">🍦 Helados</button>
+                <button class="btn-category" data-category="Bebidas">🥤 Bebidas</button>
+                <button class="btn-category" data-category="Cafetería">🥞 Cafetería</button>
+              </div>
+
+              <div class="products-grid" id="pos-products-grid">
+                <!-- Se llena dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Panel de Pedido / Carrito (Derecha) -->
+            <div class="pos-cart-area">
+              <div class="cart-header">
+                <h3>Pedido Actual</h3>
+                <button class="btn-clear-cart" id="clear-cart-btn">Vaciar</button>
+              </div>
+              
+              <div class="cart-items-container" id="cart-items-list">
+                <!-- Items agregados se listan aquí -->
+                <div class="empty-cart-msg">
+                  <span>🛒</span>
+                  <p>El pedido está vacío</p>
+                  <p class="sub">Haz clic en un producto para agregarlo</p>
+                </div>
+              </div>
+
+              <div class="cart-summary">
+                <div class="summary-row">
+                  <span>Subtotal</span>
+                  <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="summary-row total">
+                  <span>Total</span>
+                  <span id="cart-total">$0.00</span>
+                </div>
+                
+                <!-- Observaciones del Pedido -->
+                <div class="form-group" style="margin-bottom: 15px;">
+                  <label for="cart-notes" style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">Observaciones / Notas</label>
+                  <input type="text" id="cart-notes" placeholder="Ej. Vasos separados, sin salsa..." style="padding: 8px 12px; border-radius: var(--radius-sm); border: 2px solid var(--border-color); font-size: 13px;">
+                </div>
+                
+                <!-- Método de Pago -->
+                <div class="payment-method-selector">
+                  <label>Método de Pago</label>
+                  <div class="payment-options">
+                    <label class="pay-option">
+                      <input type="radio" name="payment_method" value="Efectivo" checked>
+                      <span class="option-card">💵 Efectivo</span>
+                    </label>
+                    <label class="pay-option">
+                      <input type="radio" name="payment_method" value="Transferencia">
+                      <span class="option-card">📱 Transferencia</span>
+                    </label>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary btn-block btn-checkout" id="checkout-btn">Procesar Venta ($0.00)</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= MÓDULO 3: CATÁLOGO Y SABORES ================= -->
+        <section id="catalog-view" class="view-section">
+          <div class="catalog-tabs">
+            <button class="catalog-tab-btn active" data-tab="flavors-tab">🍦 Sabores de Helado</button>
+            <button class="catalog-tab-btn" data-tab="products-tab">🛍️ Productos de Venta</button>
+          </div>
+
+          <!-- Pestaña de Sabores (CRUD) -->
+          <div id="flavors-tab" class="catalog-tab-content active">
+            <div class="split-layout">
+              <!-- Formulario Crear/Editar Sabor -->
+              <div class="form-card">
+                <h4 id="flavor-form-title">Registrar Sabor</h4>
+                <form id="flavor-form">
+                  <input type="hidden" id="flavor-id">
+                  <div class="form-group">
+                    <label for="flavor-name">Nombre del Sabor</label>
+                    <input type="text" id="flavor-name" placeholder="Ej. Chocolate Suizo" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="flavor-stock">Stock Inicial (Unidades)</label>
+                    <input type="number" id="flavor-stock" step="1" value="10" min="0" required>
+                  </div>
+                  <div class="form-group" id="flavor-status-group" style="display:none;">
+                    <label for="flavor-status">Estado</label>
+                    <select id="flavor-status">
+                      <option value="active">Activo</option>
+                      <option value="inactive">Inactivo</option>
+                    </select>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-save-flavor">Guardar</button>
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-flavor" style="display:none;">Cancelar</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Lista de Sabores -->
+              <div class="table-card">
+                <h4>Sabores Registrados (Inventario)</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Sabor</th>
+                        <th>Stock (Unidades)</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="flavors-table-body">
+                      <!-- Dinámico -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestaña de Productos (CRUD) -->
+          <div id="products-tab" class="catalog-tab-content">
+            <div class="split-layout">
+              <!-- Formulario Crear/Editar Producto -->
+              <div class="form-card">
+                <h4 id="product-form-title">Registrar Producto</h4>
+                <form id="product-form">
+                  <input type="hidden" id="product-id">
+                  <div class="form-group">
+                    <label for="product-name">Nombre del Producto</label>
+                    <input type="text" id="product-name" placeholder="Ej. Copa Helarte (2 Sabores)" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="product-price">Precio ($)</label>
+                    <input type="number" id="product-price" step="0.01" min="0" placeholder="0.00" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="product-category">Categoría</label>
+                    <select id="product-category" required>
+                      <option value="Helados">Helados</option>
+                      <option value="Bebidas">Bebidas</option>
+                      <option value="Cafetería">Cafetería</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="product-icon-type">Ícono de Producto</label>
+                    <select id="product-icon-type" required>
+                      <option value="helado">🍨 Helado</option>
+                      <option value="bebida">🥤 Bebida</option>
+                      <option value="desayuno">🥞 Cafetería/Desayuno</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="product-flavors-count">Cantidad de Sabores a Elegir</label>
+                    <input type="number" id="product-flavors-count" min="0" max="6" value="0" required>
+                    <span class="help-text">0 para paletas/bebidas, >0 obliga al cajero a elegir sabores en la venta.</span>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-save-product">Guardar</button>
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-product" style="display:none;">Cancelar</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Lista de Productos -->
+              <div class="table-card">
+                <h4>Productos en Venta</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Nombre</th>
+                        <th>Precio</th>
+                        <th>Sabores requeridos</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="products-table-body">
+                      <!-- Dinámico -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= MÓDULO 5: CAJA Y FINANZAS ================= -->
+        <section id="finance-view" class="view-section">
+          
+          <!-- Vista cuando la Caja está Cerrada -->
+          <div id="register-closed-state" class="register-state-view">
+            <div class="alert-info-card">
+              <span class="icon">🔒</span>
+              <h3>La caja está cerrada</h3>
+              <p>Para registrar ventas o gastos operativos, primero debes abrir el turno de caja.</p>
+              
+              <div class="open-register-form">
+                <div class="form-group">
+                  <label for="initial-cash-input">Monto Inicial en Efectivo ($)</label>
+                  <input type="number" id="initial-cash-input" min="0" placeholder="Ej. 1000.00" step="10" required>
+                </div>
+                <button class="btn btn-primary" id="open-register-btn">Abrir Caja / Turno</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vista cuando la Caja está Abierta -->
+          <div id="register-open-state" class="register-state-view active">
+            <div class="finance-grid">
+              
+              <!-- Tarjeta de Cuadre de Caja -->
+              <div class="card cuadre-card">
+                <h3>Cuadre de Caja (Turno Activo)</h3>
+                <div class="cuadre-metrics">
+                  <div class="metric-box">
+                    <span class="metric-label">💵 Ventas en Efectivo</span>
+                    <span class="metric-val" id="metric-sales-cash">$0.00</span>
+                  </div>
+                  <div class="metric-box">
+                    <span class="metric-label">📱 Ventas por Transferencia</span>
+                    <span class="metric-val" id="metric-sales-transfer">$0.00</span>
+                  </div>
+                  <div class="metric-box warning">
+                    <span class="metric-label">💸 Gastos Registrados</span>
+                    <span class="metric-val" id="metric-expenses-total">$0.00</span>
+                  </div>
+                  <div class="metric-box highlight">
+                    <span class="metric-label">🏦 Efectivo Esperado en Caja</span>
+                    <span class="metric-val" id="metric-expected-cash">$0.00</span>
+                    <span class="metric-desc">(Inicial + Ventas Efectivo - Gastos)</span>
+                  </div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- Formulario de Cierre de Caja -->
+                <div class="close-register-section">
+                  <h4>Cierre de Turno / Caja</h4>
+                  <div class="form-group">
+                    <label for="actual-cash-input">Efectivo Real Contado en Caja ($)</label>
+                    <input type="number" id="actual-cash-input" min="0" step="0.01" placeholder="Ingresa el monto contado" required>
+                  </div>
+                  <button class="btn btn-danger btn-block" id="close-register-btn">Cerrar Turno de Caja</button>
+                  <button class="btn btn-secondary btn-block" id="generate-report-btn" style="margin-top: 12px; background-color: var(--secondary); color:#2D434B;">📊 Generar Reporte de Ventas</button>
+                </div>
+              </div>
+
+              <!-- Formulario de Registro de Gastos -->
+              <div class="card expenses-card">
+                <h3>Registrar Gasto de Turno</h3>
+                <form id="expense-form">
+                  <div class="form-group">
+                    <label for="expense-concept">Concepto / Descripción</label>
+                    <input type="text" id="expense-concept" placeholder="Ej. Compra de vasijas plásticas" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="expense-amount">Monto ($)</label>
+                    <input type="number" id="expense-amount" min="0.01" step="0.01" placeholder="0.00" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="expense-date">Fecha</label>
+                    <input type="date" id="expense-date" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Registrar Gasto</button>
+                </form>
+
+                <h4 class="sub-section-title">Gastos del Turno</h4>
+                <div class="table-container-small">
+                  <table class="table-small">
+                    <thead>
+                      <tr>
+                        <th>Concepto</th>
+                        <th>Monto</th>
+                        <th>Fecha</th>
+                        <th>Registrado por</th>
+                      </tr>
+                    </thead>
+                    <tbody id="expenses-table-body">
+                      <!-- Dinámico -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Historial de Ventas del Turno -->
+            <div class="card sales-history-card">
+              <h3>Historial de Ventas del Turno</h3>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID Venta</th>
+                      <th>Fecha</th>
+                      <th>Cajero</th>
+                      <th>Detalle del Pedido</th>
+                      <th>Método de Pago</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sales-table-body">
+                    <!-- Dinámico -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ================= MÓDULO 6: REPORTERÍA Y GRÁFICOS ================= -->
+        <section id="reports-view" class="view-section">
+          <div class="section-title-bar" style="margin-bottom: 25px;">
+            <h3>📊 Reportería y Análisis de Ventas</h3>
+            <button class="btn btn-primary" id="print-daily-pdf-btn">📄 Exportar Reporte PDF</button>
+          </div>
+          
+          <!-- Tarjetas de Resumen General -->
+          <div class="cuadre-metrics" style="margin-bottom: 30px;">
+            <div class="metric-box">
+              <span class="metric-label">💵 Total Recaudado Efectivo</span>
+              <span class="metric-val" id="rep-sales-cash">$0.00</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">📱 Total Recaudado Transferencias</span>
+              <span class="metric-val" id="rep-sales-transfer">$0.00</span>
+            </div>
+            <div class="metric-box warning">
+              <span class="metric-label">💸 Total Egresos/Gastos</span>
+              <span class="metric-val" id="rep-expenses">$0.00</span>
+            </div>
+            <div class="metric-box highlight">
+              <span class="metric-label">📈 Rendimiento Neto del Turno</span>
+              <span class="metric-val" id="rep-net-revenue">$0.00</span>
+              <span class="metric-desc">(Efectivo + Transferencia - Gastos)</span>
+            </div>
+          </div>
+
+          <!-- Podio Top 3 de Productos Más Vendidos -->
+          <div class="card" style="margin-bottom: 30px;">
+            <h4 style="text-align: center; margin-bottom: 25px;">🏆 Top 3 Productos Más Vendidos</h4>
+            <div class="podium-container">
+              <!-- Segundo Lugar -->
+              <div class="podium-step step-2">
+                <div class="podium-badge">2</div>
+                <div class="podium-product-icon" id="top-2-icon">🥤</div>
+                <div class="podium-product-name" id="top-2-name">Producto 2</div>
+                <div class="podium-product-qty" id="top-2-qty">0 unidades</div>
+                <div class="podium-pillar"></div>
+              </div>
+              
+              <!-- Primer Lugar -->
+              <div class="podium-step step-1">
+                <div class="podium-badge">1</div>
+                <div class="podium-product-icon" id="top-1-icon">🍨</div>
+                <div class="podium-product-name" id="top-1-name">Producto 1</div>
+                <div class="podium-product-qty" id="top-1-qty">0 unidades</div>
+                <div class="podium-pillar"></div>
+              </div>
+              
+              <!-- Tercer Lugar -->
+              <div class="podium-step step-3">
+                <div class="podium-badge">3</div>
+                <div class="podium-product-icon" id="top-3-icon">🥞</div>
+                <div class="podium-product-name" id="top-3-name">Producto 3</div>
+                <div class="podium-product-qty" id="top-3-qty">0 unidades</div>
+                <div class="podium-pillar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Listado de Productos Vendidos -->
+          <div class="table-card">
+            <h4>Desglose de Ventas por Producto</h4>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Cantidad Vendida</th>
+                    <th>Ingresos Generados</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-products-table-body">
+                  <!-- Dinámico -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= MÓDULO: COMANDAS DIGITALES (KDS) ================= -->
+        <section id="comandas-view" class="view-section">
+          <div class="section-title-bar" style="margin-bottom: 25px;">
+            <h3>🧑‍🍳 Comandas Digitales (Cocina)</h3>
+            <span class="brand-sub">Control de preparación de pedidos en tiempo real</span>
+          </div>
+          
+          <div class="comandas-grid" id="comandas-grid-container">
+            <!-- Las comandas activas se renderizan aquí como tarjetas -->
+          </div>
+        </section>
+
+        <!-- ================= MÓDULO 2: ADMINISTRACIÓN (RBAC) ================= -->
+        <section id="admin-view" class="view-section">
+          <div class="catalog-tabs">
+            <button class="admin-tab-btn active" data-tab="users-tab">👥 Gestión de Usuarios</button>
+            <button class="admin-tab-btn" data-tab="roles-tab">🔑 Roles y Permisos (RBAC)</button>
+          </div>
+
+          <!-- Pestaña de Usuarios -->
+          <div id="users-tab" class="admin-tab-content active">
+            <div class="split-layout">
+              <!-- Formulario de Crear Usuario -->
+              <div class="form-card">
+                <h4>Registrar Nuevo Usuario</h4>
+                <form id="user-form">
+                  <div class="form-group">
+                    <label for="user-username">Nombre de Usuario (Login)</label>
+                    <input type="text" id="user-username" placeholder="Ej. jperez" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="user-fullname">Nombre Completo</label>
+                    <input type="text" id="user-fullname" placeholder="Ej. Juan Pérez" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="user-password">Contraseña</label>
+                    <input type="password" id="user-password" placeholder="Crear contraseña" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="user-role-select">Rol Asignado</label>
+                    <select id="user-role-select" required>
+                      <!-- Dinámico -->
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Crear Usuario</button>
+                </form>
+              </div>
+
+              <!-- Lista de Usuarios -->
+              <div class="table-card">
+                <h4>Usuarios del Sistema</h4>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Nombre Completo</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Fecha Registro</th>
+                      </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                      <!-- Dinámico -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pestaña de Roles (RBAC) -->
+          <div id="roles-tab" class="admin-tab-content">
+            <div class="split-layout">
+              <!-- Formulario Crear Rol -->
+              <div class="form-card">
+                <h4 id="role-form-title">Crear Nuevo Rol</h4>
+                <form id="role-form">
+                  <input type="hidden" id="role-id">
+                  <div class="form-group">
+                    <label for="role-name">Nombre del Rol</label>
+                    <input type="text" id="role-name" placeholder="Ej. Supervisor" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="role-description">Descripción</label>
+                    <textarea id="role-description" placeholder="Describir las responsabilidades del rol"></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label>Asignar Permisos Específicos</label>
+                    <div class="checkbox-group" id="permissions-checkboxes">
+                      <!-- Dinámico -->
+                    </div>
+                  </div>
+                  <div class="form-actions" style="display:flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" id="btn-save-role">Guardar</button>
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-role" style="display:none;">Cancelar</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Lista de Roles -->
+              <div class="table-card">
+                <h4>Roles y sus Permisos</h4>
+                <div class="table-responsive">
+                  <table>
+                     <thead>
+                      <tr>
+                        <th>Rol</th>
+                        <th>Descripción</th>
+                        <th>Permisos Habilitados</th>
+                        <th>Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody id="roles-table-body">
+                      <!-- Dinámico -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL DE SELECCIÓN DE SABORES (DINÁMICO) -->
+  <div id="flavor-select-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-product-title">Selección de Sabores</h3>
+        <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="modal-product-desc">Selecciona los sabores para este helado.</p>
+        <div id="modal-flavors-selectors">
+          <!-- Selects generados dinámicamente -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-cancel-btn">Cancelar</button>
+        <button class="btn btn-primary" id="modal-confirm-btn">Agregar al Pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PRE-CONFIRMACIÓN DE PEDIDO -->
+  <div id="order-confirm-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header" style="background-color: var(--primary); color: #5A2A35;">
+        <h3>🛒 Confirmación de Pedido</h3>
+        <button class="modal-close-btn" id="confirm-modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <p style="font-weight: 600; margin-bottom: 12px; font-size:14px; color: var(--text-dark);">Revisa los detalles de la compra antes de cobrar:</p>
+        
+        <!-- Listado de ítems para revisión -->
+        <div id="confirm-order-items-list" style="max-height: 200px; overflow-y: auto; margin-bottom: 15px; padding: 10px; background-color: var(--bg-light); border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+          <!-- Dinámico -->
+        </div>
+
+        <!-- Info de cobro -->
+        <div class="receipt-row" style="margin-bottom: 8px;">
+          <span>Método de Pago:</span>
+          <strong id="confirm-payment-method" style="background-color: var(--secondary); color: #2D434B; padding: 2px 8px; border-radius: 50px; font-size: 12px;">Efectivo</strong>
+        </div>
+        <div class="receipt-row" style="margin-bottom: 8px;">
+          <span>Observaciones:</span>
+          <strong id="confirm-order-notes" style="color: var(--text-dark); font-size: 13px;">Ninguna</strong>
+        </div>
+        <div class="receipt-row bold" style="font-size:18px; margin-top: 15px; border-top: 1px dashed var(--border-color); padding-top: 10px; font-weight:bold;">
+          <span>TOTAL A COBRAR:</span>
+          <span id="confirm-total-amount" style="color: var(--primary-dark); font-size:22px; font-weight:800;">$0.00</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="background-color: var(--bg-light);">
+        <button class="btn btn-secondary" id="confirm-cancel-btn">Corregir Pedido</button>
+        <button class="btn btn-primary" id="confirm-submit-btn" style="box-shadow: 0 4px 10px rgba(255, 209, 220, 0.4);">Confirmar y Registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE REPORTE DE VENTAS DIARIO -->
+  <div id="sales-report-modal" class="modal-overlay">
+    <div class="modal-card sales-report-card">
+      <div class="modal-header">
+        <h3>📊 Reporte de Ventas del Turno</h3>
+        <button class="modal-close-btn" id="modal-report-close-btn">&times;</button>
+      </div>
+      <div class="modal-body report-thermal-body">
+        <div class="report-receipt" id="report-receipt-content">
+          <!-- Se llena dinámicamente estilo ticket térmico -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-report-close-btn-2">Cerrar</button>
+        <button class="btn btn-primary" id="modal-report-print-btn">🖨️ Imprimir Reporte</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <!-- Archivo JavaScript Modular -->
+  <script src="app.js"></script>
+</body>
+</html>
