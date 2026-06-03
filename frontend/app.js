@@ -63,7 +63,24 @@ function getMockDB() {
     localStorage.setItem('helarte_db', JSON.stringify(DEFAULT_MOCK_DB));
     return DEFAULT_MOCK_DB;
   }
-  return JSON.parse(db);
+  
+  let parsedDb = JSON.parse(db);
+  
+  // Migración: Cambiar "Desayunos" a "Cafetería" en productos existentes
+  let migrated = false;
+  if (parsedDb.products) {
+    parsedDb.products.forEach(p => {
+      if (p.category === 'Desayunos') {
+        p.category = 'Cafetería';
+        migrated = true;
+      }
+    });
+  }
+  if (migrated) {
+    saveMockDB(parsedDb);
+  }
+  
+  return parsedDb;
 }
 
 function saveMockDB(db) {
